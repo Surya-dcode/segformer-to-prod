@@ -1,10 +1,13 @@
 # segformer-to-prod
 
 This repo takes a semantic segmentation model from fine-tuning to a service that stays up
-under load, and records the numbers at each step. It fine-tunes SegFormer-b0 on the
-Oxford-IIIT Pet trimaps (background, pet, and the border band around the pet), exports it to
-ONNX and checks the export against PyTorch, quantizes it to INT8, and serves it from a FastAPI
-app with separate startup, liveness and readiness probes, a bounded queue and micro-batching.
+under load. Export, quantization and serving can each change a model's accuracy or a
+service's behaviour without anyone noticing, so the repo records the numbers at each step.
+
+It fine-tunes SegFormer-b0 on the Oxford-IIIT Pet trimaps (background, pet, and the border
+band around the pet), exports it to ONNX and checks the export against PyTorch, quantizes it
+to INT8, and serves it from a FastAPI app. The app has separate startup, liveness and
+readiness probes, a bounded queue and micro-batching.
 
 Every number in this README was measured with the scripts in this repo on one machine: an
 Apple M4 (4 performance and 6 efficiency cores) with 16 GiB of RAM, macOS 26, Python 3.11,
@@ -33,7 +36,7 @@ inference. The same endpoint is then used as the liveness probe. Two things go w
 2. **Under load.** When traffic is high, the probe's inference waits in the same queue as
    user requests, or competes with them for the same CPU, and takes longer than the probe's
    1 or 2 second timeout. After three misses the orchestrator restarts a container that was
-   working, only busy. Its traffic moves to the other replicas, which get busier, and their
+   working, just busy. Its traffic moves to the other replicas, which get busier, and their
    probes start timing out too. Each restart pays for the model load again. The service ends
    up restarting several times an hour, at the busiest times.
 
@@ -55,7 +58,8 @@ decode head.
   uses, and writes each split as memory-mapped `.npy` arrays. The 3,680 `trainval` images are
   split 90/10 with a fixed seed into train (3,312) and val (368). The official `test` split
   (3,669) is only scored by `segprod bench` after training and is never used for a decision.
-- **Config.** One YAML file; unknown keys are an error. `--set key=value` overrides a key.
+- **Config.** Settings live in one YAML file, and unknown keys are an error. `--set key=value`
+  overrides a key.
 - **Device.** CUDA, then MPS, then CPU. fp16 autocast with a gradient scaler is available on
   CUDA and MPS (`amp: true`). On the M4 it did not help: in two-epoch runs on 640 images the
   second epoch ran at 34.7 img/s with fp16 and 33.8 img/s with fp32, the fp16 first epoch was
@@ -86,7 +90,8 @@ The command fails if either check fails.
 
 `segprod quantize` writes two INT8 models with onnxruntime's quantization tools:
 
-- **dynamic**: int8 weights, activation scales computed on every call. No calibration data.
+- **dynamic**: int8 weights, with activation scales computed on every call, so it needs no
+  calibration data.
 - **static**: int8 weights (per channel) and activations, QDQ format, with activation scales
   fixed from 128 calibration images taken from the train split.
 
@@ -95,8 +100,8 @@ The command fails if either check fails.
 ### 4. Serve
 
 `segprod serve` runs a FastAPI app on onnxruntime. The serving install does not include
-torch: `pip install .` pulls numpy, Pillow, onnxruntime, FastAPI and uvicorn, 179 MB as a
-virtualenv.
+torch: `pip install .` pulls numpy, Pillow, onnxruntime, FastAPI and uvicorn, which come to
+179 MB as a virtualenv.
 
 **Background load and three probes.** The app starts listening at once, loads the model in a
 background task, and then runs a warm-up inference at batch 1 (and at the max batch size if
@@ -116,7 +121,7 @@ container once the startup budget is used up.
 **Bounded queue and admission.** A request takes a slot before its image is decoded and gives
 it back when its batch has run. At most `max_queue` requests can be decoding or waiting, plus
 one batch in the model. When there is no slot the server answers `503` with `Retry-After`
-without decoding anything, and its memory stays bounded however many clients connect.
+without decoding anything, so its memory stays bounded however many clients connect.
 
 **Micro-batching.** One worker takes the oldest waiting request and waits until either
 `max_batch` requests are queued or `max_wait_ms` has passed since that request arrived, then
@@ -183,7 +188,7 @@ readinessProbe:
 
 Readiness does not turn off when the queue is full. If it did, every replica in a burst would
 leave the load balancer at about the same time and the rest would get all the traffic.
-Per-request 503s shed the excess without that.
+Per-request 503s shed the excess traffic without that side effect.
 
 ## Quick start
 
@@ -265,7 +270,8 @@ Val mIoU was 0.803364 from both (difference 1.5e-8).
 
 ### Size, accuracy and latency
 
-`segprod bench`, from [results/bench.md](results/bench.md). Latency is the model alone: a
+These numbers come from `segprod bench` ([results/bench.md](results/bench.md)). Latency is
+the model alone: a
 normalized 256 x 256 float32 batch in host memory to logits back in host memory, so the MPS
 rows include the copies to and from the GPU. onnxruntime and torch CPU used 4 threads. Batch 1
 is 100 runs and batch 8 is 50, after 10 warm-up runs. The 1-minute load average was 4.7 to 5.9
@@ -290,7 +296,7 @@ What the table shows:
   image against 15.9), at a cost of 0.004 val mIoU and 0.005 test mIoU. Most of the loss is in
   the border class (test IoU 0.6101 down to 0.6001).
 - For the fp32 ONNX model, a batch of 8 cost more per image than 8 single runs (15.9 against
-  11.6 ms). That decides the batching result below.
+  11.6 ms). That explains the batching result below.
 - fp16 on MPS was about 9% faster than fp32 and matched its mIoU to the third decimal.
 
 Test mIoU is higher than val mIoU for every variant (0.8144 against 0.8034). The difference is
@@ -300,7 +306,8 @@ all in the border class (0.61 against 0.58).
 
 `serving_bench.py probes` starts the server with `SEGPROD_LOAD_DELAY_S=15`, which sleeps 15 s
 inside the model load to stand in for a slow load, and polls each endpoint about once a second.
-Each call opens a new connection from a Python client, which accounts for most of the time.
+Each call opens a new connection from a Python client, which accounts for most of the
+measured time.
 
 | t (s) | `/livez` | `/livez` ms | `/startupz` | `/readyz` | `POST /v1/segment` |
 |---|---|---|---|---|---|
@@ -314,7 +321,7 @@ The real load plus warm-up of the fp32 ONNX file took 0.22 s (`segprod_model_loa
 
 ### Batching on vs off
 
-`serving_bench.py batching`: fp32 ONNX, 4 onnxruntime threads, closed-loop clients each with
+Setup for `serving_bench.py batching`: fp32 ONNX, 4 onnxruntime threads, closed-loop clients each with
 one request in flight, 15 s per level, real JPEGs from the val split (most are around
 500 x 375). Latency is end to end: upload, decode, resize, inference, mask resize and PNG
 encode. "On" is `max_batch=8, max_wait_ms=10`.
@@ -330,13 +337,13 @@ Batching lost at every level here. With one client, every request paid the full 
 a batch that never filled. With more clients the batches filled, but a batch of 8 costs more
 per image than 8 single runs on this CPU (see the latency table), so throughput topped out at
 67 req/s against 86. That is why `max_batch` defaults to 1. Where a batch costs much less per
-image than single runs, as is common on GPUs, the result could go the other way, but that was
-not measured here, so measure before turning it on. `/livez` stayed at 1.2 to 1.7 ms p50 (53 ms
+image than single runs, as is common on GPUs, the result could go the other way. That was not
+measured here, so measure it before turning batching on. `/livez` stayed at 1.2 to 1.7 ms p50 (53 ms
 at worst) through all of these runs.
 
 ### Overload: a small queue vs a huge one
 
-`serving_bench.py overload`: 128 clients against a server that does about 67 req/s
+Setup for `serving_bench.py overload`: 128 clients against a server that does about 67 req/s
 (`max_batch=8`), 15 s, request timeout 5 s. Clients that get 503 wait for `Retry-After` (1 s).
 
 | | max_queue=16 | max_queue=1024 |
@@ -349,8 +356,8 @@ at worst) through all of these runs.
 | `/livez` p50 / max ms | 2.4 / 69 | 1.8 / 102 |
 
 Throughput is the same, because the model is the bottleneck either way. With the small queue
-an accepted request waited about 0.4 s, and every other request got an answer in 4 ms that it
-could retry, against another replica in a real deployment. With the large queue every request
+an accepted request waited about 0.4 s, and every other request got a 503 in 4 ms that it
+could retry (against another replica, in a real deployment). With the large queue every request
 waited about 1.9 s. That wait grows with the number of clients: at 67 req/s, about 340 clients
 would push it past the 5 s timeout, and each waiting request holds a decoded image in memory.
 
@@ -379,8 +386,8 @@ ruff format --check .
 pytest
 ```
 
-53 tests, 6 s on the M4 with the machine otherwise quiet. No test trains, downloads anything
-or opens a network socket. They cover:
+There are 53 tests, and they take 6 s on the M4 when the machine is otherwise quiet. No test
+trains, downloads anything or opens a network socket. They cover:
 
 - preprocessing: normalization layout and values, argmax, grayscale, RGBA and palette input,
   empty, garbage and truncated bytes, the pixel limit checked from the header,
@@ -407,8 +414,8 @@ or opens a network socket. They cover:
 
 - **Shared, noisy machine.** Other jobs ran on the same Mac the whole time. During training the
   load average went above 50 for a while, and epoch 4 took 4 to 5 times longer than the
-  others. The benchmarks ran when it was between 2.7 and 5.9, and each results file records
-  it. The latencies are for an M4's CPU and GPU; an x86 server, and its INT8 speed in
+  others. The benchmarks ran when the load average was between 2.7 and 5.9, and each
+  results file records it. The latencies are for an M4's CPU and GPU; an x86 server, and its INT8 speed in
   particular, will differ.
 - **One training run, one seed.** The seed fixes the split, the data order, the augmentation
   and the new head's initial weights, but there is no estimate of run-to-run variance, and MPS
@@ -416,8 +423,8 @@ or opens a network socket. They cover:
 - **Images are squashed to 256 x 256.** Aspect ratio is not kept, in training or in serving.
   The mask is resized back to the original size with nearest neighbour.
 - **The Docker image was not built here.** The Docker daemon was not running on this machine,
-  so the Dockerfile is untested. The serving install itself was installed and imported in a
-  clean virtualenv without torch.
+  so the Dockerfile is untested. The serving install on its own (no torch) was installed and
+  imported in a clean virtualenv.
 - **One process per container.** The queue, batcher and metrics are per process. Run one
   uvicorn worker per container and scale with replicas.
 - **No auth, TLS or per-client rate limits.** Put the service behind something that does those.

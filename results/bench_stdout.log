@@ -1,0 +1,35 @@
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 2879.85it/s]
+{"variant": "PyTorch fp32", "device": "CPU", "val_miou": 0.803364389651161, "b1": {"p50_ms": 83.24964554049075, "p95_ms": 95.51729791564867}, "b8": {"p50_ms": 520.3025421360508, "p95_ms": 531.4260793034919}}
+{"variant": "PyTorch fp32", "device": "MPS", "val_miou": 0.803364646878943, "b1": {"p50_ms": 6.813437445089221, "p95_ms": 10.0698436726816}, "b8": {"p50_ms": 38.18274987861514, "p95_ms": 39.970581291709095}}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 21.29it/s]
+{"variant": "PyTorch fp16", "device": "MPS", "val_miou": 0.8033467486021361, "b1": {"p50_ms": 6.226478959433734, "p95_ms": 9.361782623454928}, "b8": {"p50_ms": 34.66912510339171, "p95_ms": 36.25905007356778}}
+{"variant": "ONNX fp32", "device": "CPU (4 threads)", "val_miou": 0.8033644041654605, "b1": {"p50_ms": 11.588103952817619, "p95_ms": 14.170516526792198}, "b8": {"p50_ms": 127.07168736960739, "p95_ms": 135.67388572264463}}
+{"variant": "ONNX int8 dynamic", "device": "CPU (4 threads)", "val_miou": 0.8031093320559205, "b1": {"p50_ms": 16.25027065165341, "p95_ms": 17.667254887055606}, "b8": {"p50_ms": 134.56237455829978, "p95_ms": 148.30543112475422}}
+{"variant": "ONNX int8 static", "device": "CPU (4 threads)", "val_miou": 0.7994972020295815, "b1": {"p50_ms": 12.235958478413522, "p95_ms": 13.507132872473449}, "b8": {"p50_ms": 94.08364596311003, "p95_ms": 99.1637606290169}}
+| variant | device | size MB | val mIoU | test mIoU | b1 p50 ms | b1 p95 ms | b8 p50 ms | b8 p95 ms | b8 ms / image |
+|---|---|---|---|---|---|---|---|---|---|
+| PyTorch fp32 | CPU | 14.9 | 0.8034 | 0.8144 | 83.2 | 95.5 | 520.3 | 531.4 | 65.0 |
+| PyTorch fp32 | MPS | 14.9 | 0.8034 | 0.8144 | 6.8 | 10.1 | 38.2 | 40.0 | 4.8 |
+| PyTorch fp16 | MPS | 7.5 | 0.8033 | 0.8143 | 6.2 | 9.4 | 34.7 | 36.3 | 4.3 |
+| ONNX fp32 | CPU (4 threads) | 16.4 | 0.8034 | 0.8144 | 11.6 | 14.2 | 127.1 | 135.7 | 15.9 |
+| ONNX int8 dynamic | CPU (4 threads) | 5.1 | 0.8031 | 0.8141 | 16.3 | 17.7 | 134.6 | 148.3 | 16.8 |
+| ONNX int8 static | CPU (4 threads) | 4.2 | 0.7995 | 0.8093 | 12.2 | 13.5 | 94.1 | 99.2 | 11.8 |
+
+      752.13 real      1791.05 user       331.90 sys
+          4107632640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            10998745  page reclaims
+              358027  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                9557  voluntary context switches
+            67683539  involuntary context switches
+      19324934149780  instructions retired
+       7623953200542  cycles elapsed
+          6780588784  peak memory footprint

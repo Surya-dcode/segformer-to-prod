@@ -1,0 +1,56 @@
+{
+  "onnx_path": "artifacts/segformer_b0_fp32.onnx",
+  "onnx_bytes": 16365625,
+  "export_seconds": 29.4,
+  "opset": 18,
+  "inputs": [
+    [
+      "pixel_values",
+      [
+        "batch",
+        3,
+        256,
+        256
+      ]
+    ]
+  ],
+  "outputs": [
+    [
+      "logits",
+      [
+        "batch",
+        3,
+        256,
+        256
+      ]
+    ]
+  ],
+  "logits": [
+    {
+      "batch": 1,
+      "max_abs_diff": 1.33514404296875e-05,
+      "mean_abs_diff": 1.2985807416043826e-06,
+      "argmax_mismatch_frac": 0.0
+    },
+    {
+      "batch": 8,
+      "max_abs_diff": 1.52587890625e-05,
+      "mean_abs_diff": 1.4145716704661027e-06,
+      "argmax_mismatch_frac": 0.0
+    }
+  ],
+  "val_miou_torch_cpu": 0.803364389651161,
+  "val_miou_onnx": 0.8033644041654605,
+  "val_miou_abs_diff": 1.4514299540024922e-08,
+  "val_iou_torch_cpu": {
+    "background": 0.9429529752021852,
+    "pet": 0.8917664756784432,
+    "border": 0.5753737180728544
+  },
+  "val_iou_onnx": {
+    "background": 0.942952979139532,
+    "pet": 0.8917663469715065,
+    "border": 0.5753738863853433
+  },
+  "parity_ok": true
+}

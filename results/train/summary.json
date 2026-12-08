@@ -1,0 +1,22 @@
+{
+  "best_epoch": 19,
+  "best_val_miou": 0.803364646878943,
+  "best_val": {
+    "miou": 0.803364646878943,
+    "pixel_acc": 0.9353359056555707,
+    "iou": {
+      "background": 0.9429531132408328,
+      "pet": 0.89176660438538,
+      "border": 0.5753742230106161
+    },
+    "images": 368
+  },
+  "epochs_run": 20,
+  "stopped_early": false,
+  "train_minutes": 38.0,
+  "wall_minutes": 40.0,
+  "device": "mps",
+  "amp_dtype": "None",
+  "peak_rss_mb": 872.0,
+  "mps_driver_allocated_mb": 2838.7
+}

@@ -1,0 +1,215 @@
+{
+  "load_delay_s": 15.0,
+  "rows": [
+    {
+      "t": 0.0,
+      "livez": "no answer",
+      "livez_ms": 16.1,
+      "startupz": "no answer",
+      "startupz_ms": 3.1,
+      "readyz": "no answer",
+      "readyz_ms": 3.0,
+      "segment": "no answer"
+    },
+    {
+      "t": 1.0,
+      "livez": 200,
+      "livez_ms": 14.8,
+      "startupz": 503,
+      "startupz_ms": 8.9,
+      "readyz": 503,
+      "readyz_ms": 7.0,
+      "segment": 503
+    },
+    {
+      "t": 2.1,
+      "livez": 200,
+      "livez_ms": 10.7,
+      "startupz": 503,
+      "startupz_ms": 7.8,
+      "readyz": 503,
+      "readyz_ms": 5.9,
+      "segment": 503
+    },
+    {
+      "t": 3.1,
+      "livez": 200,
+      "livez_ms": 14.1,
+      "startupz": 503,
+      "startupz_ms": 6.8,
+      "readyz": 503,
+      "readyz_ms": 5.5,
+      "segment": 503
+    },
+    {
+      "t": 4.2,
+      "livez": 200,
+      "livez_ms": 6.5,
+      "startupz": 503,
+      "startupz_ms": 5.2,
+      "readyz": 503,
+      "readyz_ms": 4.4,
+      "segment": 503
+    },
+    {
+      "t": 5.2,
+      "livez": 200,
+      "livez_ms": 10.5,
+      "startupz": 503,
+      "startupz_ms": 7.4,
+      "readyz": 503,
+      "readyz_ms": 7.5,
+      "segment": 503
+    },
+    {
+      "t": 6.2,
+      "livez": 200,
+      "livez_ms": 18.5,
+      "startupz": 503,
+      "startupz_ms": 8.2,
+      "readyz": 503,
+      "readyz_ms": 6.3,
+      "segment": 503
+    },
+    {
+      "t": 7.3,
+      "livez": 200,
+      "livez_ms": 9.1,
+      "startupz": 503,
+      "startupz_ms": 6.6,
+      "readyz": 503,
+      "readyz_ms": 5.5,
+      "segment": 503
+    },
+    {
+      "t": 8.3,
+      "livez": 200,
+      "livez_ms": 10.5,
+      "startupz": 503,
+      "startupz_ms": 6.8,
+      "readyz": 503,
+      "readyz_ms": 5.6,
+      "segment": 503
+    },
+    {
+      "t": 9.4,
+      "livez": 200,
+      "livez_ms": 9.6,
+      "startupz": 503,
+      "startupz_ms": 13.3,
+      "readyz": 503,
+      "readyz_ms": 6.1,
+      "segment": 503
+    },
+    {
+      "t": 10.4,
+      "livez": 200,
+      "livez_ms": 11.9,
+      "startupz": 503,
+      "startupz_ms": 8.8,
+      "readyz": 503,
+      "readyz_ms": 7.8,
+      "segment": 503
+    },
+    {
+      "t": 11.4,
+      "livez": 200,
+      "livez_ms": 11.1,
+      "startupz": 503,
+      "startupz_ms": 7.1,
+      "readyz": 503,
+      "readyz_ms": 7.6,
+      "segment": 503
+    },
+    {
+      "t": 12.5,
+      "livez": 200,
+      "livez_ms": 10.2,
+      "startupz": 503,
+      "startupz_ms": 6.4,
+      "readyz": 503,
+      "readyz_ms": 9.8,
+      "segment": 503
+    },
+    {
+      "t": 13.5,
+      "livez": 200,
+      "livez_ms": 8.4,
+      "startupz": 503,
+      "startupz_ms": 6.9,
+      "readyz": 503,
+      "readyz_ms": 5.6,
+      "segment": 503
+    },
+    {
+      "t": 14.6,
+      "livez": 200,
+      "livez_ms": 10.4,
+      "startupz": 503,
+      "startupz_ms": 8.0,
+      "readyz": 503,
+      "readyz_ms": 6.3,
+      "segment": 503
+    },
+    {
+      "t": 15.6,
+      "livez": 200,
+      "livez_ms": 8.7,
+      "startupz": 200,
+      "startupz_ms": 8.0,
+      "readyz": 200,
+      "readyz_ms": 5.8,
+      "segment": 200
+    },
+    {
+      "t": 16.7,
+      "livez": 200,
+      "livez_ms": 11.0,
+      "startupz": 200,
+      "startupz_ms": 7.5,
+      "readyz": 200,
+      "readyz_ms": 7.4,
+      "segment": 200
+    },
+    {
+      "t": 17.8,
+      "livez": 200,
+      "livez_ms": 11.5,
+      "startupz": 200,
+      "startupz_ms": 7.5,
+      "readyz": 200,
+      "readyz_ms": 7.6,
+      "segment": 200
+    },
+    {
+      "t": 18.8,
+      "livez": 200,
+      "livez_ms": 12.2,
+      "startupz": 200,
+      "startupz_ms": 7.4,
+      "readyz": 200,
+      "readyz_ms": 6.5,
+      "segment": 200
+    },
+    {
+      "t": 19.9,
+      "livez": 200,
+      "livez_ms": 9.4,
+      "startupz": 200,
+      "startupz_ms": 4.7,
+      "readyz": 200,
+      "readyz_ms": 4.2,
+      "segment": 200
+    },
+    {
+      "t": 21.0,
+      "livez": 200,
+      "livez_ms": 7.0,
+      "startupz": 200,
+      "startupz_ms": 5.6,
+      "readyz": 200,
+      "readyz_ms": 5.0,
+      "segment": 200
+    }
+  ]
+}

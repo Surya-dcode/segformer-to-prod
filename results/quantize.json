@@ -1,0 +1,13 @@
+{
+  "dynamic": {
+    "path": "artifacts/segformer_b0_int8_dynamic.onnx",
+    "bytes": 5126441,
+    "s": 0.574336051940918
+  },
+  "static": {
+    "path": "artifacts/segformer_b0_int8_static.onnx",
+    "bytes": 4191458,
+    "s": 6.855079174041748,
+    "calibration_images": 128
+  }
+}

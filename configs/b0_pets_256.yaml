@@ -1,0 +1,22 @@
+# SegFormer-b0 on Oxford-IIIT Pet trimaps (background / pet / border) at 256 x 256.
+seed: 0
+data_root: data
+image_size: 256
+pretrained: nvidia/mit-b0
+num_classes: 3
+epochs: 20
+batch_size: 16
+eval_batch_size: 32
+lr: 2.0e-4
+head_lr_mult: 10.0
+weight_decay: 0.01
+warmup_steps: 100
+# fp16 autocast is supported on CUDA and MPS. On the Apple M4 it gave the same steady-state
+# throughput as fp32 for b0 at 256 px (34.7 vs 33.8 img/s) and used more MPS memory, so it is
+# off here. Set it to true on CUDA.
+amp: false
+device: auto
+scale_min: 0.5
+log_every: 50
+time_limit_minutes: 40
+out_dir: runs/b0_pets_256

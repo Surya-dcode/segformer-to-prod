@@ -1,0 +1,19 @@
+# Azure Container Apps: the probes section of a container in the app template
+# (az containerapp update --yaml or the template.containers[].probes field in Bicep/ARM).
+# Container Apps uses the Kubernetes probe semantics, with Startup / Liveness / Readiness.
+probes:
+  - type: Startup
+    httpGet: {path: /startupz, port: 8000}
+    periodSeconds: 5
+    failureThreshold: 24     # 120 s for model load + warm-up
+    timeoutSeconds: 2
+  - type: Liveness
+    httpGet: {path: /livez, port: 8000}
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 2
+  - type: Readiness
+    httpGet: {path: /readyz, port: 8000}
+    periodSeconds: 5
+    failureThreshold: 2
+    timeoutSeconds: 2

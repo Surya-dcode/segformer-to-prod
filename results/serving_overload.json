@@ -1,0 +1,61 @@
+{
+  "max_queue=16": {
+    "env": {
+      "SEGPROD_MODEL_PATH": "artifacts/segformer_b0_fp32.onnx",
+      "SEGPROD_MAX_BATCH": 8,
+      "SEGPROD_MAX_WAIT_MS": 10.0,
+      "SEGPROD_MAX_QUEUE": 16,
+      "SEGPROD_REQUEST_TIMEOUT_S": 5.0,
+      "SEGPROD_INTRA_OP_THREADS": 4
+    },
+    "result": {
+      "concurrency": 128,
+      "client_procs": 4,
+      "seconds": 15.4,
+      "ok": 1024,
+      "codes": {
+        "200": 1024,
+        "503": 1560
+      },
+      "throughput_rps": 66.6,
+      "p50_ms": 354.18518737424165,
+      "p95_ms": 389.30361680686434,
+      "p99_ms": 441.2196058919653,
+      "rejected_p50_ms": 4.242604016326368,
+      "mean_batch_size": 8.0,
+      "livez_p50_ms": 2.4146251380443573,
+      "livez_max_ms": 69.1140410490334,
+      "livez_checks": 141,
+      "load_avg_1m": 3.1
+    }
+  },
+  "max_queue=1024": {
+    "env": {
+      "SEGPROD_MODEL_PATH": "artifacts/segformer_b0_fp32.onnx",
+      "SEGPROD_MAX_BATCH": 8,
+      "SEGPROD_MAX_WAIT_MS": 10.0,
+      "SEGPROD_MAX_QUEUE": 1024,
+      "SEGPROD_REQUEST_TIMEOUT_S": 5.0,
+      "SEGPROD_INTRA_OP_THREADS": 4
+    },
+    "result": {
+      "concurrency": 128,
+      "client_procs": 4,
+      "seconds": 16.8,
+      "ok": 1128,
+      "codes": {
+        "200": 1128
+      },
+      "throughput_rps": 67.0,
+      "p50_ms": 1897.2452915040776,
+      "p95_ms": 1959.069244202692,
+      "p99_ms": 1977.2490049921907,
+      "rejected_p50_ms": null,
+      "mean_batch_size": 8.0,
+      "livez_p50_ms": 1.7783540533855557,
+      "livez_max_ms": 102.3974169511348,
+      "livez_checks": 144,
+      "load_avg_1m": 4.1
+    }
+  }
+}

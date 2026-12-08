@@ -1,0 +1,53 @@
+# Probe settings for the segment server. The numbers assume the model load plus warm-up can
+# take up to 2 minutes on a cold node (image pull not included) and that one inference batch
+# takes well under a second.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: segformer
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: segformer}
+  template:
+    metadata:
+      labels: {app: segformer}
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: server
+          image: segformer-to-prod:latest
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: SEGPROD_INTRA_OP_THREADS, value: "2"}
+            - {name: SEGPROD_MAX_QUEUE, value: "64"}
+            # Batching off: on CPU it lowered throughput for this model (see the README).
+            # Measured RSS: 178 MB idle, 339 MB at 64 concurrent clients.
+            - {name: SEGPROD_MAX_BATCH, value: "1"}
+          resources:
+            requests: {cpu: "2", memory: 512Mi}
+            limits: {memory: 1Gi}
+          # Startup: up to 24 x 5 s = 120 s for load + warm-up. Liveness and readiness are not
+          # checked until this passes, so a slow load is never treated as a hang.
+          startupProbe:
+            httpGet: {path: /startupz, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 24
+            timeoutSeconds: 2
+          # Liveness: is the event loop answering? Cheap, never runs the model, never queues.
+          # Three misses in a row (30 s) before a restart.
+          livenessProbe:
+            httpGet: {path: /livez, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          # Readiness: take the pod out of the Service while it is not ready or draining.
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 2
+            timeoutSeconds: 2
+          lifecycle:
+            # Give the endpoints controller time to stop routing here before SIGTERM.
+            preStop:
+              exec: {command: ["sleep", "5"]}

@@ -1,0 +1,23 @@
+{
+  "seed": 0,
+  "data_root": "data",
+  "image_size": 256,
+  "pretrained": "nvidia/mit-b0",
+  "num_classes": 3,
+  "epochs": 20,
+  "batch_size": 16,
+  "eval_batch_size": 32,
+  "lr": 0.0002,
+  "head_lr_mult": 10.0,
+  "weight_decay": 0.01,
+  "warmup_steps": 100,
+  "amp": false,
+  "device": "auto",
+  "scale_min": 0.5,
+  "log_every": 50,
+  "time_limit_minutes": 40,
+  "train_limit": null,
+  "val_limit": null,
+  "out_dir": "runs/b0_pets_256",
+  "notes": {}
+}
